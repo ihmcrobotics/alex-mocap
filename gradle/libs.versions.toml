@@ -23,6 +23,7 @@ ejml = "0.39"
 # recorded in CLAUDE.md was verified against 17-0.30.0 and must be re-checked here -- notably
 # the URDF mesh-resolution and null-geometry NPEs.
 scs2 = "17-0.33.2"
+jros2 = "1.5.1"
 junit = "5.10.2"
 
 [libraries]
@@ -30,6 +31,7 @@ euclid = { module = "us.ihmc:euclid", version.ref = "euclid" }
 euclid-frame = { module = "us.ihmc:euclid-frame", version.ref = "euclid" }
 euclid-geometry = { module = "us.ihmc:euclid-geometry", version.ref = "euclid" }
 mecano = { module = "us.ihmc:mecano", version.ref = "mecano" }
+jros2 = { module = "us.ihmc:jros2", version.ref = "jros2" }
 scs2-definition = { module = "us.ihmc:scs2-definition", version.ref = "scs2" }
 # PR3 only, and only for the `scs2` package. Drags JavaFX 17.0.8 with it.
 scs2-session-visualizer-jfx = { module = "us.ihmc:scs2-session-visualizer-jfx", version.ref = "scs2" }

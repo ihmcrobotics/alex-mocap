@@ -44,6 +44,7 @@ import us.ihmc.alexMocap.registration.RigidBodyRegistration;
 public class PackageDependencyTest
 {
    private static final String ROOT = "us/ihmc/alexMocap/";
+   private static final String GENERATED_MSGS_ROOT = "alex_mocap_msgs/";
 
    /**
     * Allowed dependencies, per package. FRAMEWORK.md §19.
@@ -80,6 +81,9 @@ public class PackageDependencyTest
       ALLOWED_DEPENDENCIES.put("sim", Set.of("core", "model", "registration"));
       ALLOWED_DEPENDENCIES.put("scs2",
                                Set.of("core", "model", "mocap", "frames", "registration", "calibration", "runtime", "postprocess", "gates", "sim"));
+      // Generated ROS 2 message bindings (alex_mocap_msgs): leaf data types with no dependency on
+      // any us.ihmc.alexMocap package.
+      ALLOWED_DEPENDENCIES.put("alex_mocap_msgs", Set.of());
       // The root package holds the CLI entry points, which wire everything together.
       ALLOWED_DEPENDENCIES.put("",
                                Set.of("core", "model", "mocap", "frames", "registration", "calibration", "runtime", "postprocess", "gates", "scs2", "sim"));
@@ -294,9 +298,12 @@ public class PackageDependencyTest
       }
    }
 
-   /** Sub-package of {@link #ROOT} owning a class file, or {@code ""} for the root package. */
+   /** Sub-package of {@link #ROOT} owning a class file, {@code "alex_mocap_msgs"} for generated messages, or {@code ""} for the root package. */
    private static String packageOf(String relativeClassPath)
    {
+      if (relativeClassPath.startsWith(GENERATED_MSGS_ROOT))
+         return "alex_mocap_msgs";
+
       String withoutRoot = relativeClassPath.substring(ROOT.length());
       int lastSlash = withoutRoot.lastIndexOf('/');
       return lastSlash < 0 ? "" : withoutRoot.substring(0, lastSlash);

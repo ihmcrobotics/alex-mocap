@@ -5,9 +5,13 @@
  * Learn more about Gradle by exploring our Samples at https://docs.gradle.org/8.13/samples
  */
 
+import us.ihmc.jros2.generator.jros2GenTask
+
 plugins {
     `java-library`
     application
+    `maven-publish`
+    id("us.ihmc.jros2.generator")
 }
 
 application {
@@ -63,6 +67,33 @@ java {
     }
 }
 
+sourceSets {
+    named("main") {
+        java.srcDir("ros2/alex_mocap_msgs/src/main/generated-java")
+        resources.srcDir("ros2")
+        resources.include("alex_mocap_msgs/**")
+    }
+}
+
+tasks.register<jros2GenTask>("generateMessages") {
+    description = "Generate alex_mocap_msgs ROS 2 interfaces using jros2"
+    group = "build"
+
+    packagePaths = listOf(
+        projectDir.resolve("ros2/alex_mocap_msgs").absolutePath,
+    )
+
+    outputDir = projectDir.resolve("ros2/alex_mocap_msgs/src/main/generated-java").absolutePath
+}
+
+publishing {
+    publications {
+        create<MavenPublication>("mavenJava") {
+            from(components["java"])
+        }
+    }
+}
+
 dependencies {
     // api, not implementation: euclid and mecano types (RigidBodyTransform, ReferenceFrame,
     // RigidBodyBasics) appear in this package's own public signatures.
@@ -70,6 +101,7 @@ dependencies {
     api(libs.euclid.frame)
     api(libs.euclid.geometry)
     api(libs.mecano)
+    api(libs.jros2)
 
     // implementation, not api: EJML is an internal detail of `registration`. No EJML type
     // appears in a public signature -- RegistrationResult reports doubles and a

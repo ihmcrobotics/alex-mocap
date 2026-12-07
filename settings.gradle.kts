@@ -5,4 +5,16 @@
  * For more detailed information on multi-project builds, please refer to https://docs.gradle.org/8.13/userguide/multi_project_builds.html in the Gradle documentation.
  */
 
+pluginManagement {
+   plugins {
+      id("us.ihmc.jros2.generator") version "1.5.1"
+   }
+   repositories {
+      maven { url = uri("https://plugins.gradle.org/m2/") }
+      maven { url = uri("https://robotlabfiles.ihmc.us/repository/") }
+      mavenCentral()
+      mavenLocal()
+   }
+}
+
 rootProject.name = "alex-mocap"

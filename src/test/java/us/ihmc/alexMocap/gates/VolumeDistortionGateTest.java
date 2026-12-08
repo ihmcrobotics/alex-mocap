@@ -61,7 +61,8 @@ public class VolumeDistortionGateTest
       assertEquals(6, result.countWithStatus(GateResult.Status.PASS));
 
       for (GateResult.Finding finding : result.getFindings())
-         assertTrue(finding.measured() < finding.threshold(), finding.subject() + ": bias " + finding.measured() + " m, threshold " + finding.threshold() + " m");
+         assertTrue(finding.measured() < finding.threshold(),
+                    finding.subject() + ": bias " + finding.measured() + " m, threshold " + finding.threshold() + " m");
    }
 
    /**
@@ -184,8 +185,12 @@ public class VolumeDistortionGateTest
 
       for (int i = 0; i < count; i++)
       {
-         frame.get(MARKER_A).setVisible(midX - half + SIGMA * random.nextGaussian(), midY + SIGMA * random.nextGaussian(), midZ + SIGMA * random.nextGaussian());
-         frame.get(MARKER_B).setVisible(midX + half + SIGMA * random.nextGaussian(), midY + SIGMA * random.nextGaussian(), midZ + SIGMA * random.nextGaussian());
+         frame.get(MARKER_A).setVisible(midX - half + SIGMA * random.nextGaussian(),
+                                        midY + SIGMA * random.nextGaussian(),
+                                        midZ + SIGMA * random.nextGaussian());
+         frame.get(MARKER_B).setVisible(midX + half + SIGMA * random.nextGaussian(),
+                                        midY + SIGMA * random.nextGaussian(),
+                                        midZ + SIGMA * random.nextGaussian());
          gate.accumulate(frame);
       }
    }

@@ -269,7 +269,10 @@ public class VolumeDistortionGate implements Gate
       framesAccumulated = 0;
    }
 
-   /** Streaming mean of one side's measured wand length. No cancellation risk: unlike a variance, a mean of positive lengths near a known baseline is well-conditioned in plain floating point. */
+   /**
+    * Streaming mean of one side's measured wand length. No cancellation risk: unlike a variance, a mean of positive lengths near a known baseline is
+    * well-conditioned in plain floating point.
+    */
    private static final class SideStatistics
    {
       private long count = 0;

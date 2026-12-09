@@ -38,6 +38,8 @@ scs2-session-visualizer-jfx = { module = "us.ihmc:scs2-session-visualizer-jfx", 
 # Live telemetry. Headless -- no JavaFX -- and already on the graph transitively via
 # scs2-definition; declared explicitly because the `scs2` package uses YoVariable types directly.
 ihmc-yovariables = { module = "us.ihmc:ihmc-yovariables", version = "0.13.6" }
+ihmc-log-tools = { module = "us.ihmc:log-tools", version = "0.6.5" }
+jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version = "2.18.1" }
 ejml-core = { module = "org.ejml:ejml-core", version.ref = "ejml" }
 ejml-ddense = { module = "org.ejml:ejml-ddense", version.ref = "ejml" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }

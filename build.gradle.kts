@@ -126,6 +126,8 @@ dependencies {
     // either of these, so CI never initialises a toolkit.
     implementation(libs.ihmc.yovariables)
     implementation(libs.scs2.session.visualizer.jfx)
+    implementation(libs.ihmc.log.tools)
+    implementation(libs.jackson.databind)
 
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
@@ -149,5 +151,26 @@ tasks.test {
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
         // Only when asked: the demo tables are hundreds of lines.
         showStandardStreams = demoVerbose.toBoolean()
+    }
+}
+
+// Mocap bring-up CLI tools (stream check, marker sigma, G1 rigidity gate, calibration).
+// Each forwards the alex.mocapGhost.* system-property prefix to the forked JVM.
+for (tool in listOf("alexMocapStreamCheck" to "AlexMocapStreamCheck",
+                    "alexMocapMeasureSigma" to "AlexMocapMeasureSigma",
+                    "alexMocapRigidityGate" to "AlexMocapRigidityGate",
+                    "alexMocapCalibration" to "AlexMocapCalibration")) {
+    tasks.register<JavaExec>(tool.first) {
+        group = "application"
+        description = "Mocap bringup: ${tool.second}"
+        mainClass = "us.ihmc.alexMocap.${tool.second}"
+        classpath = sourceSets["main"].runtimeClasspath
+        standardInput = System.`in`
+
+        for ((key, value) in System.getProperties()) {
+            val name = key.toString()
+            if (name.startsWith("alex.mocapGhost."))
+                systemProperty(name, value.toString())
+        }
     }
 }

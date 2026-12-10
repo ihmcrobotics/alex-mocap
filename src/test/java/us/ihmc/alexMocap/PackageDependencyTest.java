@@ -81,12 +81,18 @@ public class PackageDependencyTest
       ALLOWED_DEPENDENCIES.put("sim", Set.of("core", "model", "registration"));
       ALLOWED_DEPENDENCIES.put("scs2",
                                Set.of("core", "model", "mocap", "frames", "registration", "calibration", "runtime", "postprocess", "gates", "sim"));
+      // Live mocap ghost visualizer/session/capture layer: top-level consumer of the pipeline and
+      // generated ROS 2 messages, confined alongside `scs2` for SCS2/JavaFX/YoVariables.
+      ALLOWED_DEPENDENCIES.put("ghost",
+                               Set.of("core", "model", "mocap", "frames", "registration", "calibration", "runtime", "postprocess", "gates", "scs2",
+                                      "alex_mocap_msgs"));
       // Generated ROS 2 message bindings (alex_mocap_msgs): leaf data types with no dependency on
       // any us.ihmc.alexMocap package.
       ALLOWED_DEPENDENCIES.put("alex_mocap_msgs", Set.of());
       // The root package holds the CLI entry points, which wire everything together.
       ALLOWED_DEPENDENCIES.put("",
-                               Set.of("core", "model", "mocap", "frames", "registration", "calibration", "runtime", "postprocess", "gates", "scs2", "sim"));
+                               Set.of("core", "model", "mocap", "frames", "registration", "calibration", "runtime", "postprocess", "gates", "scs2", "sim",
+                                      "ghost", "alex_mocap_msgs"));
    }
 
    @Test
@@ -179,14 +185,15 @@ public class PackageDependencyTest
             {
                boolean headless = referenced.startsWith("definition/");
 
-               if (owner.equals("scs2"))
+               if (owner.equals("scs2") || owner.equals("ghost"))
                   continue;
 
                if (owner.equals("model") && headless)
                   continue;
 
                violations.add(classesRoot.relativize(classFile) + " references SCS2 '" + referenced + "'. "
-                     + (headless ? "Only 'model' may use scs2-definition." : "Only the 'scs2' package may use SCS2 beyond scs2-definition."));
+                     + (headless ? "Only 'model', 'scs2', or 'ghost' may use scs2-definition."
+                           : "Only 'scs2' or 'ghost' may use SCS2 beyond scs2-definition."));
             }
          }
       }
@@ -210,12 +217,12 @@ public class PackageDependencyTest
     * claim there is easier to keep true if the option is not present.
     * </p>
     */
-   private static final Map<String, String> CONFINED_EXTERNAL_PACKAGES = new LinkedHashMap<>();
+   private static final Map<String, Set<String>> CONFINED_EXTERNAL_PACKAGES = new LinkedHashMap<>();
 
    static
    {
-      CONFINED_EXTERNAL_PACKAGES.put("javafx/", "scs2");
-      CONFINED_EXTERNAL_PACKAGES.put("us/ihmc/yoVariables/", "scs2");
+      CONFINED_EXTERNAL_PACKAGES.put("javafx/", Set.of("scs2", "ghost"));
+      CONFINED_EXTERNAL_PACKAGES.put("us/ihmc/yoVariables/", Set.of("scs2", "ghost"));
    }
 
    @Test
@@ -231,14 +238,14 @@ public class PackageDependencyTest
             String owner = packageOf(classesRoot.relativize(classFile).toString().replace('\\', '/'));
             String contents = new String(Files.readAllBytes(classFile), java.nio.charset.StandardCharsets.ISO_8859_1);
 
-            for (Map.Entry<String, String> confined : CONFINED_EXTERNAL_PACKAGES.entrySet())
+            for (Map.Entry<String, Set<String>> confined : CONFINED_EXTERNAL_PACKAGES.entrySet())
             {
-               if (owner.equals(confined.getValue()))
+               if (confined.getValue().contains(owner))
                   continue;
 
                if (contents.contains(confined.getKey()))
-                  violations.add(classesRoot.relativize(classFile) + " references '" + confined.getKey() + "', which only the '" + confined.getValue()
-                        + "' package may use.");
+                  violations.add(classesRoot.relativize(classFile) + " references '" + confined.getKey() + "', which only " + confined.getValue()
+                        + " packages may use.");
             }
          }
       }
